@@ -1,0 +1,52 @@
+name: Update Submodules
+
+on:
+  repository_dispatch:
+    types: [submodule-updated]
+  workflow_dispatch:
+
+concurrency:
+  group: update-submodules
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout justAudio
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.JUSTAUDIO_SYNC_TOKEN }}
+          persist-credentials: false
+
+      - name: Update submodules to latest main
+        env:
+          GH_TOKEN: ${{ secrets.JUSTAUDIO_SYNC_TOKEN }}
+          TRIGGER_SOURCE: ${{ github.event.client_payload.repo || 'manual' }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "Error: JUSTAUDIO_SYNC_TOKEN secret is not set." >&2
+            exit 1
+          fi
+
+          AUTH_B64=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')
+          git config --global http.https://github.com/.extraheader "AUTHORIZATION: basic ${AUTH_B64}"
+          trap 'git config --global --unset-all http.https://github.com/.extraheader || true' EXIT
+
+          git submodule update --init --remote --depth=1
+
+          if git diff --quiet; then
+            echo "Submodules are already up to date."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          CHANGED=$(git diff --name-only | tr '\n' ' ' | sed 's/ $//')
+          git add -u
+          git commit -m "chore: update submodules (${CHANGED})" -m "Triggered by: ${TRIGGER_SOURCE}"
+          git push origin HEAD:main

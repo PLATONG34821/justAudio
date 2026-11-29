@@ -1,0 +1,12 @@
+[submodule "justEq"]
+	path = justEq
+	url = https://github.com/PLATONG34821/justEq.git
+	branch = main
+[submodule "justComp"]
+	path = justComp
+	url = https://github.com/PLATONG34821/justComp.git
+	branch = main
+[submodule "justStem"]
+	path = justStem
+	url = https://github.com/PLATONG34821/justStem.git
+	branch = main
