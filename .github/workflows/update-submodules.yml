@@ -19,6 +19,7 @@ jobs:
       - name: Checkout justAudio
         uses: actions/checkout@v4
         with:
+          ref: main
           token: ${{ secrets.JUSTAUDIO_SYNC_TOKEN }}
           persist-credentials: false
 
