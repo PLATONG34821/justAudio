@@ -1,0 +1,21 @@
+# Fails when a plug-in's copy of a shared file (see shared/sync.py) no longer matches shared/.
+name: Shared files in sync
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+      - name: Compare the plug-ins' shared files with shared/
+        run: python3 shared/sync.py --check
