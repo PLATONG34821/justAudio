@@ -16,6 +16,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          # GITHUB_TOKEN is scoped to this repo; the plug-in submodules can be private.
+          token: ${{ secrets.JUSTAUDIO_SYNC_TOKEN || github.token }}
+          persist-credentials: false
           submodules: true
       - name: Compare the plug-ins' shared files with shared/
         run: python3 shared/sync.py --check
