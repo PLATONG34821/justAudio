@@ -15,6 +15,19 @@ ALL = ["justComp", "justEq", "justStem"]
 
 # shared file -> plug-ins that use it unchanged
 MANIFEST = {
+    "src/core/AnalysisMath.h": ["justComp", "justEq"],
+    "tools/AnalyzerChecks.h": ["justComp", "justEq"],
+    "tools/StateChecks.h": ["justComp", "justEq"],
+    "cmake/SuiteSetup.cmake": ALL,
+    "cmake/SuiteTargets.cmake": ALL,
+    "tools/UiTest.h": ALL,
+    "src/plugin/ui/TabButton.h": ["justComp", "justEq"],
+    "src/plugin/ui/ParameterText.h": ["justComp", "justEq"],
+    "src/plugin/ui/PresetMenu.h": ["justComp", "justEq"],
+    "src/core/Loudness.h": ALL,
+    "src/core/FeatureAnalyzer.h": ["justComp", "justEq"],
+    "src/core/FeatureAnalyzer.cpp": ["justComp", "justEq"],
+    "src/plugin/StateParameters.h": ["justComp", "justEq"],
     ".gitignore": ["justComp", "justEq"],  # justStem's also ignores downloaded models and test audio
     ".editorconfig": ALL,
     ".clang-format": ALL,

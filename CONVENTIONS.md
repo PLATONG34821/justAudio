@@ -23,6 +23,23 @@ identical live in [`shared/`](shared) and are copied into each plug-in by `pytho
 In `shared/` the product is written `justX` / `JUSTX` / `justx`; each copy gets `justComp` / `JUSTCOMP` /
 `justcomp` and so on. Edit the file in `shared/`, run the script, and commit in each plug-in.
 
+## Shared analysis and controls
+
+`FeatureAnalyzer.{h,cpp}` and `AnalysisMath.h` provide the common 10 ms feature pipeline for justComp and
+justEq. Their thin `Analyzer.h` wrappers retain the learning limits (1500/2000 frames) and default
+meter windows. `Loudness.h` supplies K-weighting coefficients to all three products. Keep feature
+vector order stable: trained models depend on it. Non-finite input samples are treated as silence.
+
+`StateParameters.h` sanitizes saved parameter values before APVTS replacement and restores snapped
+values without explicit host notifications. Product-specific learned state, undo and migrations remain
+in the processors. `ThemeCore` font ownership lasts for each LookAndFeel's lifetime.
+
+`TabButton.h`, `ParameterText.h` and `PresetMenu.h` share common controls and preset actions; product
+factory menus and preset extensions stay in the editors. The compressor retains its special Peak label.
+`SuiteSetup.cmake` pins JUCE and compiler policy; `SuiteTargets.cmake` configures fonts and target
+settings, with explicit extra libraries/MP3 support for justStem. `UiTest.h` checks screenshot writes,
+pumps messages and locates components; analyzer/state regression checks live beside it in `tools/`.
+
 ## Identity (never change a shipped value)
 
 Hosts store these in sessions; changing one makes saved projects lose the plug-in.
