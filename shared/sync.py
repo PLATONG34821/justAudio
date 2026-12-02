@@ -26,6 +26,8 @@ MANIFEST = {
     "src/core/SourceProfile.h": ["justComp", "justEq"],
     "src/plugin/ui/ThemeCore.h": ALL,
     "src/plugin/ui/ThemeCore.cpp": ALL,
+    "src/plugin/ui/ThemeButtons.h": ["justComp", "justEq"],
+    "src/plugin/ui/ThemeButtons.cpp": ["justComp", "justEq"],
     "tools/host_test.cpp": ALL,  # justEq adds tools/daw_test.cpp (latency, PDC, Linear Phase, shared spectra)
     "cmake/Packaging.cmake": ["justComp", "justEq"],  # justStem's adds ONNX Runtime and the models
     ".github/workflows/build.yml": ["justComp", "justEq"],  # justStem's also builds models and the Standalone app

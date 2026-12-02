@@ -11,6 +11,7 @@ identical live in [`shared/`](shared) and are copied into each plug-in by `pytho
 | `src/io/SupportPaths.h` | all | `paths::supportRoot()`, `paths::support()`, `paths::dataOverride()`, `pinPluginBinary()` |
 | `src/io/UpdateCheck.{h,cpp}` | all | GitHub release check, at most once a day, cached |
 | `src/plugin/ui/ThemeCore.{h,cpp}` | all | `BasePalette`, Inter fonts, `capsFont`, baselines, background, `icons::phosphor()` and the common icons, `drawIcon`; each `Theme.h` adds its own on top |
+| `src/plugin/ui/ThemeButtons.{h,cpp}` | justComp, justEq | `PillButton` and `DashboardLookAndFeel`; justStem has different sizing and additional control overrides |
 | `src/core/SourceProfile.h` | justComp, justEq | the source kinds, their names and colours |
 | `tools/Check.h` | all | `check()` / `finishChecks()` for selftest, uitest and host_test |
 | `tools/host_test.cpp` | all | justEq adds `tools/daw_test.cpp` (`justeq_daw_test`), which CI runs too |
@@ -49,7 +50,7 @@ and `BUNDLE_ID com.just<name>.just<name>` to match the existing ones.
 | What | Where |
 | --- | --- |
 | Support data (caches, update check, shared memory) | `paths::supportRoot()`: `~/Library/Application Support/justX`, `%APPDATA%\justX`, `~/.config/justX` |
-| User presets | `userApplicationDataDirectory/Audio/Presets/justX` (`~/Library/Audio/Presets/justX` on macOS) |
+| User presets | `paths::presets()`: `userApplicationDataDirectory/Audio/Presets/justX` (`~/Library/Audio/Presets/justX` on macOS), or `<JUSTX_DATA_DIR>/presets` |
 | Preset files | XML from `createStateXml()`; justComp `.jcpreset`, justEq `.jeqpreset` (kept for existing presets); new plug-ins `.j<code>preset` |
 
 ## Environment variables
