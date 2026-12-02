@@ -43,3 +43,4 @@ Files that every plug-in carries unchanged (update check, support paths, test ha
 live in [`shared/`](shared). Edit them there and run `python3 shared/sync.py` to copy them into the
 submodules; `python3 shared/sync.py --check` (also run by CI) reports any copy that drifted.
 Naming, plug-in codes, file locations and saved-state rules are in [CONVENTIONS.md](CONVENTIONS.md).
+The common documentation outline is in [docs/PLUGIN_TEMPLATE.md](docs/PLUGIN_TEMPLATE.md).

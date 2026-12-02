@@ -17,6 +17,7 @@ identical live in [`shared/`](shared) and are copied into each plug-in by `pytho
 | `cmake/Packaging.cmake` | justComp, justEq | justStem's also places ONNX Runtime and the models |
 | `.github/workflows/build.yml` | justComp, justEq | justStem's also builds the models and the Standalone app |
 | `.github/workflows/notify-justaudio.yml`, `.editorconfig`, `.clang-format` | all | |
+| `.gitignore` | justComp, justEq | justStem adds downloaded models and test audio |
 
 In `shared/` the product is written `justX` / `JUSTX` / `justx`; each copy gets `justComp` / `JUSTCOMP` /
 `justcomp` and so on. Edit the file in `shared/`, run the script, and commit in each plug-in.
@@ -69,8 +70,14 @@ same in every plug-in. Each plug-in's model detects a leading subset (`kNumProfi
 
 ## Code style
 
-`.clang-format` (JUCE style: Allman braces, 4 spaces, space before call parentheses, 120 columns) for new
-and edited code (`git clang-format`); the existing code is not mass-reformatted. Comments say why, briefly.
+Use `.clang-format` (JUCE style: Allman braces, 4 spaces, space before call parentheses, 120 columns) for new
+and edited code (`git clang-format`). Comments say why, briefly.
+
+## Documentation
+
+Keep the common README and development-guide sections in the order shown in
+[docs/PLUGIN_TEMPLATE.md](docs/PLUGIN_TEMPLATE.md). Fill them with product-specific facts and commands;
+the outline is a starting point, not a generated copy of each plug-in's documentation.
 
 ## Tests every plug-in has
 

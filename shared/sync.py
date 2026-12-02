@@ -15,6 +15,7 @@ ALL = ["justComp", "justEq", "justStem"]
 
 # shared file -> plug-ins that use it unchanged
 MANIFEST = {
+    ".gitignore": ["justComp", "justEq"],  # justStem's also ignores downloaded models and test audio
     ".editorconfig": ALL,
     ".clang-format": ALL,
     ".github/workflows/notify-justaudio.yml": ALL,
