@@ -16,6 +16,7 @@ ALL = ["justComp", "justEq", "justStem"]
 
 # shared file -> plug-ins that use it unchanged
 MANIFEST = {
+    "src/core/DenseLayer.h": ["justComp", "justEq"],
     "src/core/AnalysisMath.h": ["justComp", "justEq"],
     "tools/AnalyzerChecks.h": ["justComp", "justEq"],
     "tools/WavReader.h": ["justComp", "justEq"],
