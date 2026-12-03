@@ -1,112 +1,121 @@
 # just plug-in conventions
 
-Rules every plug-in in the suite follows, so they behave and look like one family. Files that must stay
-identical live in [`shared/`](shared) and are copied into each plug-in by `python3 shared/sync.py`
-(CI runs `--check`, see [Shared files in sync](.github/workflows/shared-check.yml)).
+Rules every plug-in in the **just** suite follows so they build, look, and behave like one family.
 
 ## Shared files
 
-| File in `shared/` | Used by | Notes |
-| --- | --- | --- |
-| `src/io/SupportPaths.h` | all | `paths::supportRoot()`, `paths::support()`, `paths::dataOverride()`, `pinPluginBinary()` |
-| `src/io/UpdateCheck.{h,cpp}` | all | GitHub release check, at most once a day, cached |
-| `src/plugin/ui/ThemeCore.{h,cpp}` | all | `BasePalette`, Inter fonts, `capsFont`, baselines, background, `icons::phosphor()` and the common icons, `drawIcon`; each `Theme.h` adds its own on top |
-| `src/plugin/ui/ThemeButtons.{h,cpp}` | justComp, justEq | `PillButton` and `DashboardLookAndFeel`; justStem has different sizing and additional control overrides |
-| `src/core/SourceProfile.h` | justComp, justEq | the source kinds, their names and colours |
-| `tools/Check.h` | all | `check()` / `finishChecks()` for selftest, uitest and host_test |
-| `tools/host_test.cpp` | all | justEq adds `tools/daw_test.cpp` (`justeq_daw_test`), which CI runs too |
-| `cmake/Packaging.cmake` | justComp, justEq | justStem's also places ONNX Runtime and the models |
-| `.github/workflows/build.yml` | justComp, justEq | justStem's also builds the models and the Standalone app |
-| `.github/workflows/notify-justaudio.yml`, `.editorconfig`, `.clang-format` | all | |
-| `.gitignore` | justComp, justEq | justStem adds downloaded models and test audio |
+All 29 canonical shared files listed in [`shared/sync.py`](shared/sync.py) (`MANIFEST`) live under [`shared/`](shared). Run `python3 shared/sync.py` to copy them into the submodules, and `python3 shared/sync.py --check` to detect drift (enforced in CI by [Shared files in sync](.github/workflows/shared-check.yml)).
 
-In `shared/` the product is written `justX` / `JUSTX` / `justx`; each copy gets `justComp` / `JUSTCOMP` /
-`justcomp` and so on. Edit the file in `shared/`, run the script, and commit in each plug-in.
+In `shared/`, product names are written `justX` / `JUSTX` / `justx`; `sync.py` substitutes `justComp` / `JUSTCOMP` / `justcomp` and so on. Edit only in `shared/`, sync, then commit in each submodule before updating `justAudio`.
 
-## Shared analysis and controls
+| # | File in `shared/` | Used by | Purpose |
+| --- | --- | --- | --- |
+| 1 | `src/core/AnalysisMath.h` | justComp, justEq | Shared spectral/dB/smoothing math (`AnalyzerMath`) |
+| 2 | `src/core/FeatureAnalyzer.h` | justComp, justEq | 10 ms feature extraction & spectrum/envelope accumulation |
+| 3 | `src/core/FeatureAnalyzer.cpp` | justComp, justEq | `FeatureAnalyzer` implementation |
+| 4 | `src/core/Loudness.h` | all | K-weighting filter coefficients (EBU R128 / BS.1770) |
+| 5 | `src/core/SourceProfile.h` | justComp, justEq | Append-only `SourceProfile` enum, names, and accent colours |
+| 6 | `src/io/SupportPaths.h` | all | `paths::supportRoot()`, `paths::support()`, `paths::presets()`, `paths::dataOverride()`, `updateCheckDisabled()`, `pinPluginBinary()` |
+| 7 | `src/io/UpdateCheck.h` | all | Daily GitHub release check interface |
+| 8 | `src/io/UpdateCheck.cpp` | all | Cached GitHub release check implementation |
+| 9 | `src/plugin/StateParameters.h` | justComp, justEq | APVTS parameter sanitization and snapped value restoration |
+| 10 | `src/plugin/ui/ParameterText.h` | justComp, justEq | Numeric parameter text formatting and parsing |
+| 11 | `src/plugin/ui/PresetMenu.h` | justComp, justEq | Preset dropdown actions (save, delete, reveal, factory) |
+| 12 | `src/plugin/ui/TabButton.h` | justComp, justEq | Segmented tab button control |
+| 13 | `src/plugin/ui/ThemeButtons.h` | justComp, justEq | `PillButton` and `DashboardLookAndFeel` declarations (`justStem` uses custom overrides) |
+| 14 | `src/plugin/ui/ThemeButtons.cpp` | justComp, justEq | `PillButton` and `DashboardLookAndFeel` implementation |
+| 15 | `src/plugin/ui/ThemeCore.h` | all | `BasePalette`, Inter font ownership, `capsFont`, backgrounds, Phosphor icons |
+| 16 | `src/plugin/ui/ThemeCore.cpp` | all | `ThemeCore` implementation |
+| 17 | `tools/AnalyzerChecks.h` | justComp, justEq | `FeatureAnalyzer` / `AnalysisMath` regression checks |
+| 18 | `tools/Check.h` | all | `check()` / `finishChecks()` test helpers |
+| 19 | `tools/StateChecks.h` | justComp, justEq | `StateParameters` roundtrip and malformed-state checks |
+| 20 | `tools/UiTest.h` | all | `waitFor`, PNG snapshot verification, `findChild`, `findButton` |
+| 21 | `tools/host_test.cpp` | all | Real VST3 / AU hosting checks (`justEq` also adds `tools/daw_test.cpp`) |
+| 22 | `cmake/Packaging.cmake` | justComp, justEq | macOS ad-hoc codesign and plug-in install (`justStem` adds ONNX Runtime and models) |
+| 23 | `cmake/SuiteSetup.cmake` | all | Compiler visibility/C++20 policy and pinned JUCE `8.0.15` `FetchContent` |
+| 24 | `cmake/SuiteTargets.cmake` | all | `justx_add_fonts` and `justx_juce_settings` |
+| 25 | `.github/workflows/build.yml` | justComp, justEq | Cross-platform CI, `pluginval`, `auval`, release zips & `.pkg` (`justStem` adds models & Standalone) |
+| 26 | `.github/workflows/notify-justaudio.yml` | all | Triggers `justAudio` `submodule-updated` dispatch on push to `main` via `JUSTAUDIO_SYNC_TOKEN` |
+| 27 | `.clang-format` | all | JUCE C++20 formatting rules |
+| 28 | `.editorconfig` | all | Line endings, indentation, and charset |
+| 29 | `.gitignore` | justComp, justEq | Build and IDE ignores (`justStem` also ignores models and test audio) |
 
-`FeatureAnalyzer.{h,cpp}` and `AnalysisMath.h` provide the common 10 ms feature pipeline for justComp and
-justEq. Their thin `Analyzer.h` wrappers retain the learning limits (1500/2000 frames) and default
-meter windows. `Loudness.h` supplies K-weighting coefficients to all three products. Keep feature
-vector order stable: trained models depend on it. Non-finite input samples are treated as silence.
+### CI tokens
 
-`StateParameters.h` sanitizes saved parameter values before APVTS replacement and restores snapped
-values without explicit host notifications. Product-specific learned state, undo and migrations remain
-in the processors. `ThemeCore` font ownership lasts for each LookAndFeel's lifetime.
+- `JUSTAUDIO_SYNC_TOKEN`: used by `notify-justaudio.yml` in each plug-in repo and by `.github/workflows/update-submodules.yml` in `justAudio` to update submodule pointers on `main`.
+- `JUSTAUDIO_READ_TOKEN`: optional read-only token used by `.github/workflows/shared-check.yml` to check out submodules (falls back to `JUSTAUDIO_SYNC_TOKEN`, then `github.token`).
 
-`TabButton.h`, `ParameterText.h` and `PresetMenu.h` share common controls and preset actions; product
-factory menus and preset extensions stay in the editors. The compressor retains its special Peak label.
-`SuiteSetup.cmake` pins JUCE and compiler policy; `SuiteTargets.cmake` configures fonts and target
-settings, with explicit extra libraries/MP3 support for justStem. `UiTest.h` checks screenshot writes,
-pumps messages and locates components; analyzer/state regression checks live beside it in `tools/`.
+## Shared analysis and UI behavior
+
+- `FeatureAnalyzer.{h,cpp}` and `AnalysisMath.h` provide the 10 ms feature pipeline for `justComp` and `justEq`. Thin `Analyzer.h` wrappers keep product learning limits (1500/2000 frames) and meter windows. Keep feature vector ordering stable because trained models depend on it. Non-finite input samples are treated as silence.
+- `Loudness.h` provides EBU R128 / ITU-R BS.1770 K-weighting coefficients to all three plug-ins.
+- `StateParameters.h` sanitizes saved parameter values before APVTS state replacement and restores snapped values without host notifications. Product-specific learned state, undo history, and migrations stay in each processor.
+- `ThemeCore` font ownership lasts for the lifetime of each `LookAndFeel`. `TabButton.h`, `ParameterText.h`, and `PresetMenu.h` share controls and preset actions; factory preset lists and extensions stay in each plug-in. `justComp` keeps its custom Peak label.
+- `SuiteSetup.cmake` pins JUCE `8.0.15` (with SHA-256 verification), sets C++20, hidden symbol visibility, macOS `12.0` / `arm64`, and static MSVC runtime (`/MT`). `SuiteTargets.cmake` configures embedded Inter fonts and shared JUCE target definitions.
 
 ## Identity (never change a shipped value)
 
-Hosts store these in sessions; changing one makes saved projects lose the plug-in.
+DAW hosts store these identifiers inside project files. Changing any shipped value breaks existing sessions.
 
-| | justComp | justEq | justStem |
+| Field | justComp | justEq | justStem |
 | --- | --- | --- | --- |
+| `COMPANY_NAME` | `just` | `just` | `just` |
 | `PLUGIN_MANUFACTURER_CODE` | `Cvtl` | `Cvtl` | `Cvtl` |
 | `PLUGIN_CODE` | `Jc01` | `Je01` | `Ctst` (legacy) |
-| AU type | `aumf` (MusicEffect: MIDI in) | `aufx` | `aufx` |
+| AU type | `aumf` (MusicEffect: MIDI in) | `aufx` (Effect) | `aufx` (Effect) |
 | `BUNDLE_ID` | `com.justcomp.justcomp` | `com.justeq.justeq` | `com.juststem.juststem` |
-| `COMPANY_NAME` | `just` | `just` | `just` |
 
-New plug-ins use `PLUGIN_CODE J<letter>NN` (a letter not yet taken, `01` first), the manufacturer `Cvtl`,
-and `BUNDLE_ID com.just<name>.just<name>` to match the existing ones.
+New plug-ins must use `COMPANY_NAME = just`, `PLUGIN_MANUFACTURER_CODE = Cvtl`, `PLUGIN_CODE = J<letter>NN` (unused letter, `01` first), and `BUNDLE_ID = com.just<name>.just<name>`.
 
-## Names
+## Naming conventions
 
-- CMake: project `justX`, targets `justx_core`, `justx_fonts`, `justx_selftest`, `justx_uitest`, `justx_host_test`;
-  functions `justx_package`; options `JUSTX_*` (e.g. `JUSTX_INSTALL_PLUGINS`, on by default).
-- C++: namespace `justx`, processor `justXProcessor`, version macro `JUSTX_VERSION` (from the CMake version).
-- Releases: tag `vMAJOR.MINOR.PATCH` matching `project(... VERSION ...)`; a suffix (`v0.1.0-rc1`) makes a prerelease.
+- **CMake:** `project(justX VERSION ...)`, targets `justx_core`, `justx_fonts`, `justx_selftest` (`juststem_cli` in `justStem`), `justx_uitest`, `justx_host_test` (plus `justeq_daw_test` in `justEq`), helper `justx_package`, and options `JUSTX_*` (e.g., `JUSTX_INSTALL_PLUGINS`, `ON` by default).
+- **C++:** namespace `justx`, processor `justXProcessor`, version macro `JUSTX_VERSION` (from CMake `PROJECT_VERSION`).
+- **Git tags:** `vMAJOR.MINOR.PATCH` matching `CMakeLists.txt`; a suffix such as `v0.1.0-rc1` creates a GitHub prerelease.
 
 ## Files on disk
 
-| What | Where |
+| What | Location |
 | --- | --- |
-| Support data (caches, update check, shared memory) | `paths::supportRoot()`: `~/Library/Application Support/justX`, `%APPDATA%\justX`, `~/.config/justX` |
-| User presets | `paths::presets()`: `userApplicationDataDirectory/Audio/Presets/justX` (`~/Library/Audio/Presets/justX` on macOS), or `<JUSTX_DATA_DIR>/presets` |
-| Preset files | XML from `createStateXml()`; justComp `.jcpreset`, justEq `.jeqpreset` (kept for existing presets); new plug-ins `.j<code>preset` |
+| Support data (caches, update check, shared memory) | `paths::supportRoot()`: `~/Library/Application Support/justX` (macOS), `%APPDATA%\justX` (Windows), `~/.config/justX` (Linux) |
+| User presets | `paths::presets()`: `~/Library/Audio/Presets/justX` (macOS), `%APPDATA%\Audio\Presets\justX` (Windows), `~/.config/Audio/Presets/justX` (Linux), or `<JUSTX_DATA_DIR>/presets` |
+| Preset files | XML from `createStateXml()`: `.jcpreset` (`justComp`), `.jeqpreset` (`justEq`), `.j<code>preset` for new plug-ins |
 
 ## Environment variables
 
 | Variable | Effect |
 | --- | --- |
-| `JUSTX_NO_UPDATE_CHECK` | no update check (CI sets it) |
-| `JUSTX_DATA_DIR` | an absolute folder: everything goes there instead of the user's folders (tests, screenshots); also turns the update check off |
+| `JUSTX_NO_UPDATE_CHECK` | Disables the daily GitHub release check when non-empty and not `0` (set in CI) |
+| `JUSTX_DATA_DIR` | Absolute directory override: redirects `support/` and `presets/` away from user folders and disables update checks |
 
 ## Saved state
 
-Every session and preset carries `stateVersion` (`kStateVersion` in the processor, now `1`; older sessions
-have none and read as `0`). Raise it and migrate on load whenever a saved property changes meaning;
-only ever add properties otherwise.
-
-`SourceProfile` (`shared/src/core/SourceProfile.h`) is saved as an integer: values are append-only and mean the
-same in every plug-in. Each plug-in's model detects a leading subset (`kNumProfiles`: justEq 9, justComp 12).
+- Every DAW session and preset stores `stateVersion` (`kStateVersion` in the processor, currently `1`; older sessions without it read as `0`).
+- Increment `kStateVersion` and migrate on load whenever a saved property changes meaning; otherwise only add new properties.
+- `SourceProfile` (`shared/src/core/SourceProfile.h`) is saved as an integer and is strictly append-only across the suite. Each plug-in's classifier uses a leading subset (`kNumProfiles`: `9` in `justEq`, `12` in `justComp`).
 
 ## Code style
 
-Use `.clang-format` (JUCE style: Allman braces, 4 spaces, space before call parentheses, 120 columns) for new
-and edited code (`git clang-format`). Comments say why, briefly.
+- Use `.clang-format` (JUCE C++20 style: Allman braces, 4 spaces, space before call parentheses, 120-column limit) and `.editorconfig`.
+- Run `git clang-format` on new or modified C/C++/Obj-C++ code before committing. Keep comments concise and focused on why.
 
 ## Documentation
 
-Keep the common README and development-guide sections in the order shown in
-[docs/PLUGIN_TEMPLATE.md](docs/PLUGIN_TEMPLATE.md). Fill them with product-specific facts and commands;
-the outline is a starting point, not a generated copy of each plug-in's documentation.
+Keep every plug-in's `README.md` and `docs/DEVELOPMENT.md` aligned with the section order and tables in [docs/PLUGIN_TEMPLATE.md](docs/PLUGIN_TEMPLATE.md).
 
-## Tests every plug-in has
+## Standard test suite
 
-`justx_selftest` (DSP / analysis, no JUCE GUI), `justx_uitest` (editor screenshots and layout),
-`justx_host_test` (the installed VST3 / AU through JUCE's hosting: load, parameters, recall, editor),
-plus `pluginval` at strictness 10 and `auval` in CI.
+Every plug-in provides:
+
+- `justx_selftest` — headless DSP and analysis checks (`juststem_cli` subcommands `analyze-selftest`, `selftest`, `midi-selftest` in `justStem`).
+- `justx_uitest` — renders UI PNGs and checks editor/processor behavior without a DAW (supports `--offline-checks` in `justStem` when models are absent).
+- `justx_host_test` — loads installed/built VST3 (and AU on macOS) via JUCE's plug-in host; `justEq` also runs `justeq_daw_test`.
+- `pluginval` (strictness 10 on macOS, Windows, and Linux) and `auval` (macOS) in CI.
 
 ## Release checklist
 
-1. Raise `project(... VERSION ...)` in `CMakeLists.txt`; if a saved property changed meaning, raise `kStateVersion` too.
-2. `python3 shared/sync.py --check` in justAudio passes.
-3. CI is green on `main` (selftest, uitest, pluginval, auval, host_test on every OS).
-4. Tag `vX.Y.Z` (same number as CMake) and push it; CI builds the zips, the macOS `.pkg` and a draft release with `SHA256SUMS`.
-5. Read the draft, add notes, publish. The update check of older installs then announces it within a day.
+1. Bump `project(... VERSION ...)` in `CMakeLists.txt` (and `kStateVersion` if any saved property changed meaning).
+2. Confirm `python3 shared/sync.py --check` passes in `justAudio`.
+3. Confirm CI is green on `main` (`selftest`, `uitest`, `host_test`, `pluginval` on all 3 OSes, `auval` on macOS).
+4. Tag `vX.Y.Z` matching the CMake version and push; CI builds release zips, the macOS `.pkg`, and a draft GitHub release with `SHA256SUMS`.
+5. Review the draft release, add release notes, and publish. Existing installs detect the update within 24 hours.

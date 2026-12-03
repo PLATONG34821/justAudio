@@ -6,6 +6,7 @@ In shared/ the product is written justX / JUSTX / justx; each copy gets justComp
     python3 shared/sync.py           write the copies
     python3 shared/sync.py --check   exit 1 if any copy differs (CI, or before committing)
 """
+import argparse
 import pathlib
 import sys
 
@@ -51,21 +52,42 @@ def render(text: str, product: str) -> str:
     return text.replace("justX", product).replace("JUSTX", product.upper()).replace("justx", product.lower())
 
 
+def find_untracked_shared() -> list[str]:
+    untracked = []
+    for p in sorted(SHARED.rglob("*")):
+        if not p.is_file():
+            continue
+        rel = p.relative_to(SHARED).as_posix()
+        if rel == "sync.py" or p.name == ".DS_Store" or "__pycache__" in p.parts or rel.endswith(".pyc"):
+            continue
+        if rel not in MANIFEST:
+            untracked.append(rel)
+    return untracked
+
+
 def main() -> int:
-    check = "--check" in sys.argv[1:]
+    parser = argparse.ArgumentParser(description="Sync shared files into plugin submodules.")
+    parser.add_argument("--check", action="store_true", help="Exit non-zero if any copy differs from shared/.")
+    args = parser.parse_args()
+
+    untracked = find_untracked_shared()
+    if untracked:
+        print("Untracked files in shared/ missing from MANIFEST:\n  " + "\n  ".join(untracked), file=sys.stderr)
+        return 1
+
     drift = []
     for rel, products in MANIFEST.items():
-        source = (SHARED / rel).read_text()
+        source = (SHARED / rel).read_text(encoding="utf-8")
         for product in products:
             target = ROOT / product / rel
             wanted = render(source, product)
-            if target.exists() and target.read_text() == wanted:
+            if target.exists() and target.read_text(encoding="utf-8") == wanted:
                 continue
-            if check:
+            if args.check:
                 drift.append(f"{product}/{rel}")
             else:
                 target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_text(wanted)
+                target.write_text(wanted, encoding="utf-8", newline="\n")
                 print(f"wrote {product}/{rel}")
     if drift:
         print("Out of sync with shared/ (run python3 shared/sync.py):\n  " + "\n  ".join(drift), file=sys.stderr)

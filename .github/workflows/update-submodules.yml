@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout justAudio
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: main
           token: ${{ secrets.JUSTAUDIO_SYNC_TOKEN }}
@@ -50,4 +50,11 @@ jobs:
           CHANGED=$(git diff --name-only | tr '\n' ' ' | sed 's/ $//')
           git add -u
           git commit -m "chore: update submodules (${CHANGED})" -m "Triggered by: ${TRIGGER_SOURCE}"
-          git push origin HEAD:main
+
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            git pull --rebase --no-recurse-submodules origin main
+          done
+          exit 1
