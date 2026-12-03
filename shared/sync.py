@@ -20,6 +20,7 @@ MANIFEST = {
     "tools/AnalyzerChecks.h": ["justComp", "justEq"],
     "tools/WavReader.h": ["justComp", "justEq"],
     "tools/StateChecks.h": ["justComp", "justEq"],
+    "cmake/SuiteCli.cmake": ALL,
     "cmake/SuiteSetup.cmake": ALL,
     "cmake/SuiteTargets.cmake": ALL,
     "tools/UiTest.h": ALL,
