@@ -44,3 +44,9 @@ live in [`shared/`](shared). Edit them there and run `python3 shared/sync.py` to
 submodules; `python3 shared/sync.py --check` (also run by CI) reports any copy that drifted.
 Naming, plug-in codes, file locations and saved-state rules are in [CONVENTIONS.md](CONVENTIONS.md).
 The common documentation outline is in [docs/PLUGIN_TEMPLATE.md](docs/PLUGIN_TEMPLATE.md).
+
+## Contributing, Security & License
+
+- **Contributing:** See [CONTRIBUTING.md](CONTRIBUTING.md) for shared-file workflow, code style, and test requirements.
+- **Security:** See [SECURITY.md](SECURITY.md) for private vulnerability reporting and release integrity details.
+- **License:** GNU Affero General Public License v3.0 — see [LICENSE](LICENSE).
