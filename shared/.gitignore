@@ -1,0 +1,16 @@
+# Build output
+/build/
+/cmake-build-*/
+
+# Local data (training sets, test audio)
+/data/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/

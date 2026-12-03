@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""Copies the files every just plug-in shares from shared/ into each submodule, with the product's name.
+
+In shared/ the product is written justX / JUSTX / justx; each copy gets justComp / JUSTCOMP / justcomp etc.
+
+    python3 shared/sync.py           write the copies
+    python3 shared/sync.py --check   exit 1 if any copy differs (CI, or before committing)
+"""
+import pathlib
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+SHARED = ROOT / "shared"
+ALL = ["justComp", "justEq", "justStem"]
+
+# shared file -> plug-ins that use it unchanged
+MANIFEST = {
+    "src/core/AnalysisMath.h": ["justComp", "justEq"],
+    "tools/AnalyzerChecks.h": ["justComp", "justEq"],
+    "tools/StateChecks.h": ["justComp", "justEq"],
+    "cmake/SuiteSetup.cmake": ALL,
+    "cmake/SuiteTargets.cmake": ALL,
+    "tools/UiTest.h": ALL,
+    "src/plugin/ui/TabButton.h": ["justComp", "justEq"],
+    "src/plugin/ui/ParameterText.h": ["justComp", "justEq"],
+    "src/plugin/ui/PresetMenu.h": ["justComp", "justEq"],
+    "src/core/Loudness.h": ALL,
+    "src/core/FeatureAnalyzer.h": ["justComp", "justEq"],
+    "src/core/FeatureAnalyzer.cpp": ["justComp", "justEq"],
+    "src/plugin/StateParameters.h": ["justComp", "justEq"],
+    ".gitignore": ["justComp", "justEq"],  # justStem's also ignores downloaded models and test audio
+    ".editorconfig": ALL,
+    ".clang-format": ALL,
+    ".github/workflows/notify-justaudio.yml": ALL,
+    "src/io/SupportPaths.h": ALL,
+    "src/io/UpdateCheck.h": ALL,
+    "src/io/UpdateCheck.cpp": ALL,
+    "tools/Check.h": ALL,
+    "src/core/SourceProfile.h": ["justComp", "justEq"],
+    "src/plugin/ui/ThemeCore.h": ALL,
+    "src/plugin/ui/ThemeCore.cpp": ALL,
+    "src/plugin/ui/ThemeButtons.h": ["justComp", "justEq"],
+    "src/plugin/ui/ThemeButtons.cpp": ["justComp", "justEq"],
+    "tools/host_test.cpp": ALL,  # justEq adds tools/daw_test.cpp (latency, PDC, Linear Phase, shared spectra)
+    "cmake/Packaging.cmake": ["justComp", "justEq"],  # justStem's adds ONNX Runtime and the models
+    ".github/workflows/build.yml": ["justComp", "justEq"],  # justStem's also builds models and the Standalone app
+}
+
+
+def render(text: str, product: str) -> str:
+    return text.replace("justX", product).replace("JUSTX", product.upper()).replace("justx", product.lower())
+
+
+def main() -> int:
+    check = "--check" in sys.argv[1:]
+    drift = []
+    for rel, products in MANIFEST.items():
+        source = (SHARED / rel).read_text()
+        for product in products:
+            target = ROOT / product / rel
+            wanted = render(source, product)
+            if target.exists() and target.read_text() == wanted:
+                continue
+            if check:
+                drift.append(f"{product}/{rel}")
+            else:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text(wanted)
+                print(f"wrote {product}/{rel}")
+    if drift:
+        print("Out of sync with shared/ (run python3 shared/sync.py):\n  " + "\n  ".join(drift), file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

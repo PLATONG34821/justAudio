@@ -36,3 +36,11 @@ Submodule pointers in `justAudio` stay up to date automatically via [Update Subm
 
 - **Instant on push:** Each child repository's `notify-justaudio.yml` workflow triggers `repository_dispatch` (`submodule-updated`) on push to `main` using `JUSTAUDIO_SYNC_TOKEN`.
 - **Manual run:** Can also be triggered on demand via `workflow_dispatch` in the Actions tab.
+
+## Shared code and conventions
+
+Files that every plug-in carries unchanged (update check, support paths, test harness, packaging, CI)
+live in [`shared/`](shared). Edit them there and run `python3 shared/sync.py` to copy them into the
+submodules; `python3 shared/sync.py --check` (also run by CI) reports any copy that drifted.
+Naming, plug-in codes, file locations and saved-state rules are in [CONVENTIONS.md](CONVENTIONS.md).
+The common documentation outline is in [docs/PLUGIN_TEMPLATE.md](docs/PLUGIN_TEMPLATE.md).
