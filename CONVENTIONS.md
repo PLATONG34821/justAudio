@@ -8,13 +8,25 @@ identical live in [`shared/`](shared) and are copied into each plug-in by `pytho
 
 | File in `shared/` | Used by | Notes |
 | --- | --- | --- |
+| `src/core/AnalysisMath.h` | justComp, justEq | Shared spectral/dB/smoothing math (`AnalyzerMath`) |
+| `src/core/FeatureAnalyzer.{h,cpp}` | justComp, justEq | 10 ms feature extraction & spectrum/envelope accumulation |
+| `src/core/Loudness.h` | all | K-weighting filter coefficients (EBU R128 / BS.1770) |
+| `src/core/SourceProfile.h` | justComp, justEq | Source kinds, names and colours |
 | `src/io/SupportPaths.h` | all | `paths::supportRoot()`, `paths::support()`, `paths::dataOverride()`, `pinPluginBinary()` |
 | `src/io/UpdateCheck.{h,cpp}` | all | GitHub release check, at most once a day, cached |
-| `src/plugin/ui/ThemeCore.{h,cpp}` | all | `BasePalette`, Inter fonts, `capsFont`, baselines, background, `icons::phosphor()` and the common icons, `drawIcon`; each `Theme.h` adds its own on top |
-| `src/plugin/ui/ThemeButtons.{h,cpp}` | justComp, justEq | `PillButton` and `DashboardLookAndFeel`; justStem has different sizing and additional control overrides |
-| `src/core/SourceProfile.h` | justComp, justEq | the source kinds, their names and colours |
+| `src/plugin/StateParameters.h` | justComp, justEq | Parameter state sanitization and snapped value restoration |
+| `src/plugin/ui/ParameterText.h` | justComp, justEq | Formatted numeric parameter text editing / parsing |
+| `src/plugin/ui/PresetMenu.h` | justComp, justEq | Preset dropdown actions (save/delete/reveal/factory) |
+| `src/plugin/ui/TabButton.h` | justComp, justEq | Segmented tab button control |
+| `src/plugin/ui/ThemeCore.{h,cpp}` | all | `BasePalette`, Inter fonts, `FontCacheOwner`, `capsFont`, baselines, background, `icons::phosphor()`, `drawIcon` |
+| `src/plugin/ui/ThemeButtons.{h,cpp}` | justComp, justEq | `PillButton` and `DashboardLookAndFeel`; justStem has custom sizing and control overrides |
+| `tools/AnalyzerChecks.h` | justComp, justEq | Shared `FeatureAnalyzer` / `AnalysisMath` regression checks |
 | `tools/Check.h` | all | `check()` / `finishChecks()` for selftest, uitest and host_test |
+| `tools/StateChecks.h` | justComp, justEq | Shared `StateParameters` roundtrip / malformed-state regression checks |
+| `tools/UiTest.h` | all | `waitFor`, `snapshot` verification, `findChild`, `findButton` |
 | `tools/host_test.cpp` | all | justEq adds `tools/daw_test.cpp` (`justeq_daw_test`), which CI runs too |
+| `cmake/SuiteSetup.cmake` | all | Pinned JUCE FetchContent and shared compiler policy |
+| `cmake/SuiteTargets.cmake` | all | Embedded font helper (`justx_add_fonts`) and `justx_juce_settings` |
 | `cmake/Packaging.cmake` | justComp, justEq | justStem's also places ONNX Runtime and the models |
 | `.github/workflows/build.yml` | justComp, justEq | justStem's also builds the models and the Standalone app |
 | `.github/workflows/notify-justaudio.yml`, `.editorconfig`, `.clang-format` | all | |
@@ -57,7 +69,7 @@ and `BUNDLE_ID com.just<name>.just<name>` to match the existing ones.
 
 ## Names
 
-- CMake: project `justX`, targets `justx_core`, `justx_fonts`, `justx_selftest`, `justx_uitest`, `justx_host_test`;
+- CMake: project `justX`, targets `justx_core`, `justx_fonts`, `justx_selftest` (`juststem_cli` for justStem), `justx_uitest`, `justx_host_test`;
   functions `justx_package`; options `JUSTX_*` (e.g. `JUSTX_INSTALL_PLUGINS`, on by default).
 - C++: namespace `justx`, processor `justXProcessor`, version macro `JUSTX_VERSION` (from the CMake version).
 - Releases: tag `vMAJOR.MINOR.PATCH` matching `project(... VERSION ...)`; a suffix (`v0.1.0-rc1`) makes a prerelease.
@@ -99,14 +111,16 @@ the outline is a starting point, not a generated copy of each plug-in's document
 
 ## Tests every plug-in has
 
-`justx_selftest` (DSP / analysis, no JUCE GUI), `justx_uitest` (editor screenshots and layout),
-`justx_host_test` (the installed VST3 / AU through JUCE's hosting: load, parameters, recall, editor),
-plus `pluginval` at strictness 10 and `auval` in CI.
+`justx_selftest` (DSP / analysis, no JUCE GUI; in justStem these run via `juststem_cli` subcommands
+`analyze-selftest`, `selftest`, and `midi-selftest`), `justx_uitest` (editor screenshots, layout,
+and in justStem `--offline-checks` when models are absent), and `justx_host_test` (VST3 / AU on
+macOS and VST3 on Windows and Linux through JUCE's real plug-in hosting: load, parameters, recall,
+editor), plus `pluginval` at strictness 10 across all three OSes and `auval` on macOS in CI.
 
 ## Release checklist
 
 1. Raise `project(... VERSION ...)` in `CMakeLists.txt`; if a saved property changed meaning, raise `kStateVersion` too.
 2. `python3 shared/sync.py --check` in justAudio passes.
-3. CI is green on `main` (selftest, uitest, pluginval, auval, host_test on every OS).
+3. CI is green on `main` (selftest, uitest, pluginval on macOS/Windows/Linux, auval on macOS, host_test on macOS/Windows/Linux).
 4. Tag `vX.Y.Z` (same number as CMake) and push it; CI builds the zips, the macOS `.pkg` and a draft release with `SHA256SUMS`.
 5. Read the draft, add notes, publish. The update check of older installs then announces it within a day.
