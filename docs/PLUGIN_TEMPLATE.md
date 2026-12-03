@@ -1,39 +1,70 @@
 # Plug-in documentation template
 
-Use these outlines when adding a plug-in or updating its documentation. Replace `justX`, `JUSTX`
-and `justx` with the product's spelling. Keep existing product details, screenshots and additional
-technical sections. The naming, identity, paths and release rules are in [CONVENTIONS.md](../CONVENTIONS.md).
+Standard outlines for every **just** plug-in's `README.md` and `docs/DEVELOPMENT.md`. Replace `justX`, `JUSTX`, and `justx` with the product's spelling, preserve all product-specific technical details, and follow [CONVENTIONS.md](../CONVENTIONS.md) for IDs, paths, and release rules.
 
 ## README.md
 
-Start with `# justX`, a one-sentence description and a screenshot from the UI test, then use:
+1. **`# justX` + summary** — 1 short plain-English paragraph (2–3 sentences) explaining what the plug-in does and noting that all processing runs locally and offline.
+2. **Centered screenshot** — rendered from `justx_uitest`:
+   ```html
+   <p align="center"><img src="docs/screenshots/..." width="600" alt="..."></p>
+   ```
+3. **One-line family link** — link the two sibling plug-ins and [justAudio](https://github.com/PLATONG34821/justAudio), noting that all plug-ins appear under the **just** vendor name in DAWs.
+4. **`## Features`** — scannable bullet list with bold feature leads (e.g., `- **Feature name:** short plain-English description`). Optional screenshot grid below if helpful.
+5. **`## Install`** — link to GitHub Releases, explain `SHA256SUMS` verification and supported formats (`VST3`, `AU` on macOS, plus `Standalone` if applicable), note `JUSTX_NO_UPDATE_CHECK=1`, and provide the 3-row OS install path table:
 
-1. **Features** — describe the controls and results a musician can use.
-2. **Install** — link to releases and explain the supported formats and installation locations.
-3. **Supported and tested** — list operating systems, architectures and hosts actually tested.
-4. **How to use** — give a short workflow, including any model downloads or external dependencies.
-5. **Contributing** — link to `docs/DEVELOPMENT.md` for build and test instructions.
-6. **License** — name the project's licence and link to its file and third-party notices.
+   | OS | Format / File | Install path |
+   | --- | --- | --- |
+   | **macOS** | `justX.vst3`, `justX.component` (or `.pkg` installer) | `~/Library/Audio/Plug-Ins/VST3/`, `~/Library/Audio/Plug-Ins/Components/` |
+   | **Windows** | `justX.vst3` | `C:\Program Files\Common Files\VST3\` |
+   | **Linux** | `justX.vst3` | `~/.vst3/` |
+
+6. **`## Supported and tested`** — concise platform compatibility table:
+
+   | Platform | Formats | Tested / CI |
+   | --- | --- | --- |
+   | **macOS** (12+, Apple Silicon) | VST3, AU | CI build, tests, `pluginval`, `auval` |
+   | **Windows** (10+, x64) | VST3 | CI build, tests, `pluginval` |
+   | **Linux** (x64, glibc) | VST3 | CI build, tests, `pluginval` |
+
+7. **`## How to use`** — numbered plain-English workflow steps plus quick interaction tips (modifiers, double-click reset, model/tool notes if applicable).
+8. **`## Contributing`** — links to `docs/DEVELOPMENT.md`, `justAudio`'s [CONTRIBUTING.md](https://github.com/PLATONG34821/justAudio/blob/main/CONTRIBUTING.md), and [SECURITY.md](https://github.com/PLATONG34821/justAudio/blob/main/SECURITY.md).
+9. **`## License`** — state `AGPL-3.0`, link to `LICENSE`, and point to the third-party notices section in `docs/DEVELOPMENT.md`.
 
 ## docs/DEVELOPMENT.md
 
-Start with `# Developing justX`, then use:
+1. **`# Developing justX`**
+2. **`## Building`** — list prerequisites (CMake >= 3.28, Ninja, C++20 compiler, Linux X11/OpenGL/curl packages), note pinned JUCE `8.0.15` via `FetchContent` (plus any product-specific model/dependency setup), give copy-paste configure/build commands, explain `-DJUSTX_INSTALL_PLUGINS=OFF`, and list build output paths (`build/justX_artefacts/Release/`).
+3. **`## Testing`** — provide copy-paste commands isolated with `JUSTX_DATA_DIR`, plus a table summarizing each test target:
 
-1. **Building** — list toolchain versions and platform packages, dependency/model setup, CMake
-   configure and build commands, artefact locations, and `JUSTX_INSTALL_PLUGINS` behaviour.
-2. **Testing** — give runnable self-test, UI-test, host-test and validator commands. Explain what
-   each verifies, required models, screenshot output, and how `JUSTX_DATA_DIR` isolates test files.
-3. **Code layout** — describe `src/core/`, `src/io/`, `src/plugin/`, `tools/`, `scripts/`,
-   `resources/`, `docs/`, `cmake/` and `.github/`, including product-specific modules.
-4. **Where files go** — tabulate presets, caches, models and output files with per-OS paths.
-   Explain what a DAW session saves and what remains after uninstalling.
-5. **Under the hood** — explain the product's algorithms, limitations and optional training or
-   analysis workflows. Product-specific sections can follow here.
-6. **Third-party licences** — list dependencies and any bundled or downloaded assets, with links
-   to their notices.
-7. **Shared files** — explain that common files come from justAudio's `shared/` folder; edit the
-   source there, run `python3 shared/sync.py`, and verify `python3 shared/sync.py --check` before
-   committing the affected repositories. Link to justAudio's `CONVENTIONS.md`.
+   | Target | What it checks |
+   | --- | --- |
+   | `justx_selftest` (or `juststem_cli`) | Deterministic DSP, AI, and analysis checks |
+   | `justx_uitest` | Headless processor/editor checks and screenshot rendering |
+   | `justx_host_test` (plus `justeq_daw_test` if present) | Real VST3 / AU hosting, parameters, latency, and state recall |
+   | `pluginval` / `auval` | Strictness-10 host validation across OSes (`auval` on macOS) |
 
-Use commands from the product's CMake targets and CI workflow. Preserve shipped plug-in IDs and
-preset extensions, and document product-specific requirements such as justStem's model preparation.
+4. **`## Code layout`** — clean table covering the repository directories and product-specific files:
+
+   | Path | Purpose |
+   | --- | --- |
+   | `src/core/` | Real-time DSP, analyzer, and AI engine (plain C++, no JUCE) |
+   | `src/io/` | Disk paths, update checks, and network/file helpers (JUCE) |
+   | `src/plugin/` | `AudioProcessor`, `AudioProcessorEditor`, parameters, and `ui/` widgets |
+   | `tools/` | Non-shipped developer tests and dataset/evaluation tools |
+   | `scripts/` | Model training or asset preparation scripts (include row if present) |
+   | `resources/` | Embedded Inter fonts and font/icon licences |
+   | `docs/` | Developer docs and README screenshots |
+   | `cmake/` | Shared suite setup, target helpers, and packaging |
+   | `.github/` | CI build/test/release workflows and submodule sync notification |
+
+5. **`## Where files go`** — clean table of runtime files per OS, followed by short notes on `JUSTX_DATA_DIR`, what DAW sessions save (including `stateVersion`), and what remains after uninstalling:
+
+   | What | macOS | Windows | Linux |
+   | --- | --- | --- | --- |
+   | User presets (`.jcpreset` / `.jeqpreset`) | `~/Library/Audio/Presets/justX/` | `%APPDATA%\Audio\Presets\justX\` | `~/.config/Audio/Presets/justX/` |
+   | Support data (caches, update check, IPC) | `~/Library/Application Support/justX/` | `%APPDATA%\justX\` | `~/.config/justX/` |
+
+6. **`## Under the hood`** — clear, plain-English technical explanation of algorithms, AI models, latency/oversampling, and limitations, split into clean product-specific subsections.
+7. **`## Third-party licences`** — concise bullet list naming each bundled or fetched dependency/asset with upstream links and local license file paths.
+8. **`## Shared files`** — explain that shared files live in `justAudio/shared/`, document `python3 shared/sync.py` and `python3 shared/sync.py --check`, and link to [CONVENTIONS.md](https://github.com/PLATONG34821/justAudio/blob/main/CONVENTIONS.md).
