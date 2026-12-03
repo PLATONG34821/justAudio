@@ -18,6 +18,7 @@ ALL = ["justComp", "justEq", "justStem"]
 MANIFEST = {
     "src/core/AnalysisMath.h": ["justComp", "justEq"],
     "tools/AnalyzerChecks.h": ["justComp", "justEq"],
+    "tools/WavReader.h": ["justComp", "justEq"],
     "tools/StateChecks.h": ["justComp", "justEq"],
     "cmake/SuiteSetup.cmake": ALL,
     "cmake/SuiteTargets.cmake": ALL,
