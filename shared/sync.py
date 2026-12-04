@@ -29,7 +29,7 @@ MANIFEST = {
     "src/plugin/ui/TabButton.h": ["justComp", "justEq"],
     "src/plugin/ui/ParameterText.h": ["justComp", "justEq"],
     "src/plugin/ui/PresetMenu.h": ["justComp", "justEq"],
-    "src/core/Loudness.h": ALL,
+    "src/core/Loudness.h": ["justComp", "justEq"],
     "src/core/FeatureAnalyzer.h": ["justComp", "justEq"],
     "src/core/FeatureAnalyzer.cpp": ["justComp", "justEq"],
     "src/plugin/StateParameters.h": ["justComp", "justEq"],
