@@ -4,41 +4,45 @@ Rules every plug-in in the **just** suite follows so they build, look, and behav
 
 ## Shared files
 
-All 29 canonical shared files listed in [`shared/sync.py`](shared/sync.py) (`MANIFEST`) live under [`shared/`](shared). Run `python3 shared/sync.py` to copy them into the submodules, and `python3 shared/sync.py --check` to detect drift (enforced in CI by [Shared files in sync](.github/workflows/shared-check.yml)).
+All 33 canonical shared files listed in [`shared/sync.py`](shared/sync.py) (`MANIFEST`) live under [`shared/`](shared). Run `python3 shared/sync.py` to copy them into the submodules, and `python3 shared/sync.py --check` to detect drift (enforced in CI by [Shared files in sync](.github/workflows/shared-check.yml)).
 
 In `shared/`, product names are written `justX` / `JUSTX` / `justx`; `sync.py` substitutes `justComp` / `JUSTCOMP` / `justcomp` and so on. Edit only in `shared/`, sync, then commit in each submodule before updating `justAudio`.
 
 | # | File in `shared/` | Used by | Purpose |
 | --- | --- | --- | --- |
 | 1 | `src/core/AnalysisMath.h` | justComp, justEq | Shared spectral/dB/smoothing math (`AnalyzerMath`) |
-| 2 | `src/core/FeatureAnalyzer.h` | justComp, justEq | 10 ms feature extraction & spectrum/envelope accumulation |
-| 3 | `src/core/FeatureAnalyzer.cpp` | justComp, justEq | `FeatureAnalyzer` implementation |
-| 4 | `src/core/Loudness.h` | all | K-weighting filter coefficients (EBU R128 / BS.1770) |
-| 5 | `src/core/SourceProfile.h` | justComp, justEq | Append-only `SourceProfile` enum, names, and accent colours |
-| 6 | `src/io/SupportPaths.h` | all | `paths::supportRoot()`, `paths::support()`, `paths::presets()`, `paths::dataOverride()`, `updateCheckDisabled()`, `pinPluginBinary()` |
-| 7 | `src/io/UpdateCheck.h` | all | Daily GitHub release check interface |
-| 8 | `src/io/UpdateCheck.cpp` | all | Cached GitHub release check implementation |
-| 9 | `src/plugin/StateParameters.h` | justComp, justEq | APVTS parameter sanitization and snapped value restoration |
-| 10 | `src/plugin/ui/ParameterText.h` | justComp, justEq | Numeric parameter text formatting and parsing |
-| 11 | `src/plugin/ui/PresetMenu.h` | justComp, justEq | Preset dropdown actions (save, delete, reveal, factory) |
-| 12 | `src/plugin/ui/TabButton.h` | justComp, justEq | Segmented tab button control |
-| 13 | `src/plugin/ui/ThemeButtons.h` | justComp, justEq | `PillButton` and `DashboardLookAndFeel` declarations (`justStem` uses custom overrides) |
-| 14 | `src/plugin/ui/ThemeButtons.cpp` | justComp, justEq | `PillButton` and `DashboardLookAndFeel` implementation |
-| 15 | `src/plugin/ui/ThemeCore.h` | all | `BasePalette`, Inter font ownership, `capsFont`, backgrounds, Phosphor icons |
-| 16 | `src/plugin/ui/ThemeCore.cpp` | all | `ThemeCore` implementation |
-| 17 | `tools/AnalyzerChecks.h` | justComp, justEq | `FeatureAnalyzer` / `AnalysisMath` regression checks |
-| 18 | `tools/Check.h` | all | `check()` / `finishChecks()` test helpers |
-| 19 | `tools/StateChecks.h` | justComp, justEq | `StateParameters` roundtrip and malformed-state checks |
-| 20 | `tools/UiTest.h` | all | `waitFor`, PNG snapshot verification, `findChild`, `findButton` |
-| 21 | `tools/host_test.cpp` | all | Real VST3 / AU hosting checks (`justEq` also adds `tools/daw_test.cpp`) |
-| 22 | `cmake/Packaging.cmake` | justComp, justEq | macOS ad-hoc codesign and plug-in install (`justStem` adds ONNX Runtime and models) |
-| 23 | `cmake/SuiteSetup.cmake` | all | Compiler visibility/C++20 policy and pinned JUCE `8.0.15` `FetchContent` |
-| 24 | `cmake/SuiteTargets.cmake` | all | `justx_add_fonts` and `justx_juce_settings` |
-| 25 | `.github/workflows/build.yml` | justComp, justEq | Cross-platform CI, `pluginval`, `auval`, release zips & `.pkg` (`justStem` adds models & Standalone) |
-| 26 | `.github/workflows/notify-justaudio.yml` | all | Triggers `justAudio` `submodule-updated` dispatch on push to `main` via `JUSTAUDIO_SYNC_TOKEN` |
-| 27 | `.clang-format` | all | JUCE C++20 formatting rules |
-| 28 | `.editorconfig` | all | Line endings, indentation, and charset |
-| 29 | `.gitignore` | justComp, justEq | Build and IDE ignores (`justStem` also ignores models and test audio) |
+| 2 | `src/core/DenseLayer.h` | justComp, justEq | Shared Eigen dense neural-network layer (`denseLayer`) |
+| 3 | `src/core/FeatureAnalyzer.h` | justComp, justEq | 10 ms feature extraction & spectrum/envelope accumulation |
+| 4 | `src/core/FeatureAnalyzer.cpp` | justComp, justEq | `FeatureAnalyzer` implementation |
+| 5 | `src/core/Loudness.h` | justComp, justEq | K-weighting filter coefficients (EBU R128 / BS.1770) |
+| 6 | `src/core/SourceProfile.h` | justComp, justEq | Append-only `SourceProfile` enum, names, and accent colours |
+| 7 | `src/io/SupportPaths.h` | all | `paths::supportRoot()`, `paths::support()`, `paths::presets()`, `paths::dataOverride()`, `updateCheckDisabled()`, `pinPluginBinary()` |
+| 8 | `src/io/UpdateCheck.h` | all | Daily GitHub release check interface |
+| 9 | `src/io/UpdateCheck.cpp` | all | Cached GitHub release check implementation |
+| 10 | `src/plugin/StateParameters.h` | justComp, justEq | APVTS parameter sanitization and snapped value restoration |
+| 11 | `src/plugin/ui/ParameterText.h` | justComp, justEq | Numeric parameter text formatting and parsing |
+| 12 | `src/plugin/ui/PresetMenu.h` | justComp, justEq | Preset dropdown actions (save, delete, reveal, factory) |
+| 13 | `src/plugin/ui/TabButton.h` | justComp, justEq | Segmented tab button control |
+| 14 | `src/plugin/ui/ThemeButtons.h` | justComp, justEq | `PillButton` and `DashboardLookAndFeel` declarations (`justStem` uses custom overrides) |
+| 15 | `src/plugin/ui/ThemeButtons.cpp` | justComp, justEq | `PillButton` and `DashboardLookAndFeel` implementation |
+| 16 | `src/plugin/ui/ThemeCore.h` | all | `BasePalette`, Inter font ownership, `capsFont`, backgrounds, Phosphor icons |
+| 17 | `src/plugin/ui/ThemeCore.cpp` | all | `ThemeCore` implementation |
+| 18 | `tools/AnalyzerChecks.h` | justComp, justEq | `FeatureAnalyzer` / `AnalysisMath` regression checks |
+| 19 | `tools/Check.h` | all | `check()` / `finishChecks()` test helpers |
+| 20 | `tools/StateChecks.h` | justComp, justEq | `StateParameters` roundtrip and malformed-state checks |
+| 21 | `tools/UiTest.h` | all | `waitFor`, PNG snapshot verification, `findChild`, `findButton` |
+| 22 | `tools/WavReader.h` | justComp, justEq | Shared JUCE WAV segment/file reader for offline tools |
+| 23 | `tools/host_test.cpp` | all | Real VST3 / AU hosting checks (`justEq` also adds `tools/daw_test.cpp`) |
+| 24 | `cmake/Packaging.cmake` | justComp, justEq | macOS ad-hoc codesign and plug-in install (`justStem` adds ONNX Runtime and models) |
+| 25 | `cmake/SuiteCli.cmake` | all | Shared pinned CLI11 `FetchContent` for developer tools |
+| 26 | `cmake/SuiteSetup.cmake` | all | Compiler visibility/C++20 policy and pinned JUCE `8.0.15` `FetchContent` |
+| 27 | `cmake/SuiteSimd.cmake` | justComp, justEq | Shared pinned `xsimd` `FetchContent` for SIMD analyzer kernels |
+| 28 | `cmake/SuiteTargets.cmake` | all | `justx_add_fonts`, pinned `Neargye/semver`, and `justx_juce_settings` |
+| 29 | `.github/workflows/build.yml` | justComp, justEq | Cross-platform CI, `pluginval`, `auval`, release zips & `.pkg` (`justStem` adds models & Standalone) |
+| 30 | `.github/workflows/notify-justaudio.yml` | all | Triggers `justAudio` `submodule-updated` dispatch on push to `main` via `JUSTAUDIO_SYNC_TOKEN` |
+| 31 | `.clang-format` | all | JUCE C++20 formatting rules |
+| 32 | `.editorconfig` | all | Line endings, indentation, and charset |
+| 33 | `.gitignore` | justComp, justEq | Build and IDE ignores (`justStem` also ignores models and test audio) |
 
 ### CI tokens
 
@@ -48,7 +52,7 @@ In `shared/`, product names are written `justX` / `JUSTX` / `justx`; `sync.py` s
 ## Shared analysis and UI behavior
 
 - `FeatureAnalyzer.{h,cpp}` and `AnalysisMath.h` provide the 10 ms feature pipeline for `justComp` and `justEq`. Thin `Analyzer.h` wrappers keep product learning limits (1500/2000 frames) and meter windows. Keep feature vector ordering stable because trained models depend on it. Non-finite input samples are treated as silence.
-- `Loudness.h` provides EBU R128 / ITU-R BS.1770 K-weighting coefficients to all three plug-ins.
+- `Loudness.h` provides EBU R128 / ITU-R BS.1770 K-weighting coefficients to `justComp` and `justEq` (`justStem` uses `libebur128`).
 - `StateParameters.h` sanitizes saved parameter values before APVTS state replacement and restores snapped values without host notifications. Product-specific learned state, undo history, and migrations stay in each processor.
 - `ThemeCore` font ownership lasts for the lifetime of each `LookAndFeel`. `TabButton.h`, `ParameterText.h`, and `PresetMenu.h` share controls and preset actions; factory preset lists and extensions stay in each plug-in. `justComp` keeps its custom Peak label.
 - `SuiteSetup.cmake` pins JUCE `8.0.15` (with SHA-256 verification), sets C++20, hidden symbol visibility, macOS `12.0` / `arm64`, and static MSVC runtime (`/MT`). `SuiteTargets.cmake` configures embedded Inter fonts and shared JUCE target definitions.
