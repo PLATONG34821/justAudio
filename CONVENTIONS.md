@@ -38,7 +38,7 @@ In `shared/`, product names are written `justX` / `JUSTX` / `justx`; `sync.py` s
 | 26 | `cmake/SuiteSetup.cmake` | all | Compiler visibility/C++20 policy and pinned JUCE `8.0.15` `FetchContent` |
 | 27 | `cmake/SuiteSimd.cmake` | justComp, justEq | Shared pinned `xsimd` `FetchContent` for SIMD analyzer kernels |
 | 28 | `cmake/SuiteTargets.cmake` | all | `justx_add_fonts`, pinned `Neargye/semver`, and `justx_juce_settings` |
-| 29 | `.github/workflows/build.yml` | justComp, justEq | Cross-platform CI, `pluginval`, `auval`, release zips & `.pkg` (`justStem` adds models & Standalone) |
+| 29 | `.github/workflows/build.yml` | justComp, justEq | CI (Linux on pull requests and `main`; macOS, Windows and Linux on `v*` tags and manual runs), `pluginval`, `auval`, release zips & `.pkg` (`justStem` adds models & Standalone) |
 | 30 | `.github/workflows/notify-justaudio.yml` | all | Triggers `justAudio` `submodule-updated` dispatch on push to `main` via `JUSTAUDIO_SYNC_TOKEN` |
 | 31 | `.clang-format` | all | JUCE C++20 formatting rules |
 | 32 | `.editorconfig` | all | Line endings, indentation, and charset |
@@ -120,6 +120,6 @@ Every plug-in provides:
 
 1. Bump `project(... VERSION ...)` in `CMakeLists.txt` (and `kStateVersion` if any saved property changed meaning).
 2. Confirm `python3 shared/sync.py --check` passes in `justAudio`.
-3. Confirm CI is green on `main` (`selftest`, `uitest`, `host_test`, `pluginval` on all 3 OSes, `auval` on macOS).
+3. Confirm CI is green on `main` (Linux only) and run **Actions > build > Run workflow** on `main` for the full macOS, Windows and Linux check (`selftest`, `uitest`, `host_test`, `pluginval` on all 3 OSes, `auval` on macOS); it also fills the caches the tagged release build reuses.
 4. Tag `vX.Y.Z` matching the CMake version and push; CI builds release zips, the macOS `.pkg`, and a draft GitHub release with `SHA256SUMS`.
 5. Review the draft release, add release notes, and publish. Existing installs detect the update within 24 hours.
