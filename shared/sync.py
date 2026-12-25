@@ -21,17 +21,18 @@ MANIFEST = {
     "tools/AnalyzerChecks.h": ["justComp", "justEq"],
     "tools/WavReader.h": ["justComp", "justEq"],
     "tools/StateChecks.h": ["justComp", "justEq"],
-    "cmake/SuiteSimd.cmake": ["justComp", "justEq"],
-    "cmake/SuiteCli.cmake": ALL,
+    "cmake/SuitePlatform.cmake": ALL,
     "cmake/SuiteSetup.cmake": ALL,
+    "cmake/SuitePackaging.cmake": ALL,
     "cmake/SuiteTargets.cmake": ALL,
+    "cmake/SuiteCli.cmake": ALL,
+    "cmake/SuiteCore.cmake": ["justComp", "justEq"],
     "tools/UiTest.h": ALL,
-    "src/plugin/ui/TabButton.h": ["justComp", "justEq"],
-    "src/plugin/ui/ParameterText.h": ["justComp", "justEq"],
     "src/plugin/ui/PresetMenu.h": ["justComp", "justEq"],
     "src/core/Loudness.h": ["justComp", "justEq"],
     "src/core/FeatureAnalyzer.h": ["justComp", "justEq"],
     "src/core/FeatureAnalyzer.cpp": ["justComp", "justEq"],
+    "src/plugin/MessageBridge.h": ALL,
     "src/plugin/StateParameters.h": ["justComp", "justEq"],
     ".gitignore": ["justComp", "justEq"],  # justStem's also ignores downloaded models and test audio
     ".editorconfig": ALL,
@@ -44,10 +45,13 @@ MANIFEST = {
     "src/core/SourceProfile.h": ["justComp", "justEq"],
     "src/plugin/ui/ThemeCore.h": ALL,
     "src/plugin/ui/ThemeCore.cpp": ALL,
-    "src/plugin/ui/ThemeButtons.h": ["justComp", "justEq"],
-    "src/plugin/ui/ThemeButtons.cpp": ["justComp", "justEq"],
+    "src/plugin/ui/ThemeButtons.h": ALL,
+    "src/plugin/ui/ThemeButtons.cpp": ALL,
+    "src/plugin/ui/Gauge.h": ["justComp", "justStem"],
+    "src/plugin/ui/Gauge.cpp": ["justComp", "justStem"],
+    "src/plugin/ui/ParameterWidgets.h": ["justComp", "justEq"],
+    "src/plugin/ui/ParameterWidgets.cpp": ["justComp", "justEq"],
     "tools/host_test.cpp": ALL,  # justEq adds tools/daw_test.cpp (latency, PDC, Linear Phase, shared spectra)
-    "cmake/Packaging.cmake": ["justComp", "justEq"],  # justStem's adds ONNX Runtime and the models
     ".github/workflows/build.yml": ["justComp", "justEq"],  # justStem's also builds models and the Standalone app
 }
 
