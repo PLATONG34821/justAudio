@@ -4,7 +4,7 @@ Rules every plug-in in the **just** suite follows so they build, look, and behav
 
 ## Shared files
 
-All 38 canonical shared files listed in [`shared/sync.py`](shared/sync.py) (`MANIFEST`) live under [`shared/`](shared). Run `python3 shared/sync.py` to copy them into the submodules, and `python3 shared/sync.py --check` to detect drift (enforced in CI by [Shared files in sync](.github/workflows/shared-check.yml)).
+All 44 canonical shared files listed in [`shared/sync.py`](shared/sync.py) (`MANIFEST`) live under [`shared/`](shared). Run `python3 shared/sync.py` to copy them into the submodules, and `python3 shared/sync.py --check` to detect drift (enforced in CI by [Shared files in sync](.github/workflows/shared-check.yml)).
 
 In `shared/`, product names are written `justX` / `JUSTX` / `justx`; `sync.py` substitutes `justComp` / `JUSTCOMP` / `justcomp` and so on. Edit only in `shared/`, sync, then commit in each submodule before updating `justAudio`.
 
@@ -48,6 +48,12 @@ In `shared/`, product names are written `justX` / `JUSTX` / `justx`; `sync.py` s
 | 36 | `.editorconfig` | all | Line endings, indentation, and charset |
 | 37 | `.gitignore` | justComp, justEq | Build and IDE ignores (`justStem` also ignores models and test audio) |
 | 38 | `src/plugin/PresetSelection.h` | justComp, justEq | Current program and preset name, with rollback on failed preset writes |
+| 39 | `src/plugin/ui/EditorHeader.h` | justComp, justEq | Header and readout alert controls |
+| 40 | `src/plugin/ui/EditorHeader.cpp` | justComp, justEq | Presets, Undo/Redo, A/B, Learn, Bypass, warnings and update notices |
+| 41 | `src/plugin/ui/EditorLayout.h` | justComp, justEq | Button setup, typed `TabStrip` and glass `ControlPanel` layout |
+| 42 | `src/plugin/ui/LearnPanel.h` | justComp, justEq | Match Reference control and result display style |
+| 43 | `src/plugin/ui/LearnPanel.cpp` | justComp, justEq | Asynchronous reference file chooser and Smart Learn result painting |
+| 44 | `tools/EditorChecks.h` | justComp, justEq | Shared UI checks for tab order, Learn/Cancel, Bypass, history, A/B copy and warning fixes |
 
 ### CI tokens
 
@@ -60,6 +66,7 @@ In `shared/`, product names are written `justX` / `JUSTX` / `justx`; `sync.py` s
 - `Loudness.h` provides EBU R128 / ITU-R BS.1770 K-weighting coefficients to `justComp` and `justEq` (`justStem` uses `libebur128`).
 - `StateParameters.h` sanitizes saved parameter values before APVTS state replacement and restores snapped values without host notifications. Product-specific learned state, undo history, and migrations stay in each processor.
 - `ThemeCore` font ownership lasts for the lifetime of each `LookAndFeel`. `ThemeButtons.{h,cpp}`, `Gauge.{h,cpp}`, `ParameterWidgets.{h,cpp}`, and `PresetMenu.h` share controls and preset actions; factory preset lists and extensions stay in each plug-in. `justComp` keeps its custom Peak label.
+- `EditorHeader`, `AlertBar`, `TabStrip`, `ControlPanel` and `LearnPanel` own the common editor behavior for `justComp` and `justEq`. Buttons remain direct children of the editor. List tabs in display order with explicit page IDs, not enum indices. Keep the visualizers, readouts, product-specific controls and warning fixes in each plug-in. Exercise shared controls in `tools/EditorChecks.h` via both UI test targets.
 - `MessageBridge.h` centralizes safe worker→message-thread callbacks, lifetime gating, and periodic UI/processor dispatch across all three plug-ins.
 - `SuitePlatform.cmake` and `SuiteSetup.cmake` pin JUCE `8.0.15` (with SHA-256 verification), set C++20, hidden symbol visibility, macOS `arm64` (`SUITE_MACOS_MINIMUM` = `12.0` default, `14.0` in `justStem` for ONNX Runtime), and static MSVC runtime (`/MT`). `SuiteCore.cmake`, `SuiteTargets.cmake`, and `SuitePackaging.cmake` configure `Eigen`/`xsimd`, embedded Inter fonts, licenses, ad-hoc signing, and shared JUCE target definitions.
 
