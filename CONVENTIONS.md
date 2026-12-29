@@ -4,7 +4,7 @@ Rules every plug-in in the **just** suite follows so they build, look, and behav
 
 ## Shared files
 
-All 37 canonical shared files listed in [`shared/sync.py`](shared/sync.py) (`MANIFEST`) live under [`shared/`](shared). Run `python3 shared/sync.py` to copy them into the submodules, and `python3 shared/sync.py --check` to detect drift (enforced in CI by [Shared files in sync](.github/workflows/shared-check.yml)).
+All 38 canonical shared files listed in [`shared/sync.py`](shared/sync.py) (`MANIFEST`) live under [`shared/`](shared). Run `python3 shared/sync.py` to copy them into the submodules, and `python3 shared/sync.py --check` to detect drift (enforced in CI by [Shared files in sync](.github/workflows/shared-check.yml)).
 
 In `shared/`, product names are written `justX` / `JUSTX` / `justx`; `sync.py` substitutes `justComp` / `JUSTCOMP` / `justcomp` and so on. Edit only in `shared/`, sync, then commit in each submodule before updating `justAudio`.
 
@@ -32,7 +32,7 @@ In `shared/`, product names are written `justX` / `JUSTX` / `justx`; `sync.py` s
 | 20 | `src/plugin/ui/ThemeCore.cpp` | all | `ThemeCore` implementation |
 | 21 | `tools/AnalyzerChecks.h` | justComp, justEq | `FeatureAnalyzer` / `AnalysisMath` regression checks |
 | 22 | `tools/Check.h` | all | `check()` / `finishChecks()` test helpers |
-| 23 | `tools/StateChecks.h` | justComp, justEq | `StateParameters` roundtrip and malformed-state checks |
+| 23 | `tools/StateChecks.h` | justComp, justEq | `StateParameters` roundtrip, malformed-state, and preset save checks |
 | 24 | `tools/UiTest.h` | all | `waitFor`, PNG snapshot verification, `findChild`, `findButton` |
 | 25 | `tools/WavReader.h` | justComp, justEq | Shared JUCE WAV segment/file reader for offline tools |
 | 26 | `tools/host_test.cpp` | all | Real VST3 / AU hosting checks (`justEq` also adds `tools/daw_test.cpp`) |
@@ -47,6 +47,7 @@ In `shared/`, product names are written `justX` / `JUSTX` / `justx`; `sync.py` s
 | 35 | `.clang-format` | all | JUCE C++20 formatting rules |
 | 36 | `.editorconfig` | all | Line endings, indentation, and charset |
 | 37 | `.gitignore` | justComp, justEq | Build and IDE ignores (`justStem` also ignores models and test audio) |
+| 38 | `src/plugin/PresetSelection.h` | justComp, justEq | Current program and preset name, with rollback on failed preset writes |
 
 ### CI tokens
 

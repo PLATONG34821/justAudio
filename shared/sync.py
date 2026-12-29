@@ -33,6 +33,7 @@ MANIFEST = {
     "src/core/FeatureAnalyzer.h": ["justComp", "justEq"],
     "src/core/FeatureAnalyzer.cpp": ["justComp", "justEq"],
     "src/plugin/MessageBridge.h": ALL,
+    "src/plugin/PresetSelection.h": ["justComp", "justEq"],
     "src/plugin/StateParameters.h": ["justComp", "justEq"],
     ".gitignore": ["justComp", "justEq"],  # justStem's also ignores downloaded models and test audio
     ".editorconfig": ALL,
